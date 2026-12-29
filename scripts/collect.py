@@ -71,8 +71,21 @@ def main():
     now = datetime.now(timezone.utc)
 
     history = []
+
     if HISTORY_FILE.exists():
-        history = json.loads(HISTORY_FILE.read_text("utf-8"))
+        try:
+            content = HISTORY_FILE.read_text(encoding="utf-8").strip()
+
+            if content:
+                history = json.loads(content)
+
+            if not isinstance(history, list):
+                print("Warning: history.json is not a list. Resetting history.")
+                history = []
+
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"Warning: Cannot read history.json: {e}")
+            history = []
 
     repos = search_repositories()
 
